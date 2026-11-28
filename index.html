@@ -10,12 +10,12 @@
 @media (prefers-color-scheme:dark){:root{--bg:#0c0c0e;--fg:#f4f4f5;--muted:#a1a1aa;--line:#27272a;--card:#141417;--soft:#1c1c20;--sf:#60a5fa;--pen:#2dd4bf;--sb:#a78bfa;--hq:#fb7185;color-scheme:dark}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Inter","Segoe UI",system-ui,sans-serif}
-.wrap{max-width:1100px;margin:0 auto;padding:40px 20px 80px}
+.wrap{max-width:1100px;margin:0 auto;padding:20px 20px 80px}
 h1{font-size:30px;letter-spacing:-.02em;margin:0 0 6px;font-weight:650}
 .sub{color:var(--muted);margin:0 0 22px;max-width:720px}
 .stats{display:flex;flex-wrap:wrap;gap:28px;margin:0 0 26px}
 .stat .k{font-size:12px;color:var(--muted)}.stat .v{font-size:20px;font-weight:600;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
-.seg{display:inline-flex;flex-wrap:wrap;gap:2px;padding:3px;background:var(--soft);border-radius:10px;margin:0 0 14px}
+.mapbox{position:relative}.seg{position:absolute;top:12px;right:12px;z-index:1000;display:inline-flex;flex-wrap:wrap;gap:2px;padding:3px;background:var(--soft);border-radius:10px;margin:0;box-shadow:0 0 0 1px var(--line)}
 .seg button{all:unset;cursor:pointer;font-size:13px;padding:6px 12px;border-radius:8px;color:var(--muted)}
 .seg button.on{background:var(--card);color:var(--fg);box-shadow:0 0 0 1px var(--line)}
 #map{height:480px;border-radius:var(--r);border:1px solid var(--line);overflow:hidden}
@@ -50,18 +50,11 @@ details[open] summary::before{transform:rotate(45deg)}
 .lb{position:fixed;inset:0;background:rgba(0,0,0,.88);display:none;align-items:center;justify-content:center;z-index:9999;cursor:zoom-out}
 .lb.on{display:flex}.lb img{max-width:94vw;max-height:90vh;border-radius:6px}
 footer{margin-top:40px;font-size:12px;color:var(--muted);border-top:1px solid var(--line);padding-top:16px}
-@media (max-width:640px){.top{grid-template-columns:28px 1fr}.price{grid-column:2;text-align:left}.desc,.note,.links,details{margin-left:0}.gal img{height:160px}}
+@media (max-width:640px){.seg{position:static;margin:0 0 10px}.top{grid-template-columns:28px 1fr}.price{grid-column:2;text-align:left}.desc,.note,.links,details{margin-left:0}.gal img{height:160px}}
 </style></head><body>
 <div class="wrap">
-<h1>PCB fab + assembly space, Bay Area</h1>
-<div class="stats">
- <div class="stat"><div class="k">Options</div><div class="v">14</div></div>
- <div class="stat"><div class="k">Size</div><div class="v">4.8k-8k sf</div></div>
- <div class="stat"><div class="k">Asking rent</div><div class="v">$8-12k/mo</div></div>
- <div class="stat"><div class="k">Updated</div><div class="v">Nov 27, 2026</div></div>
-</div>
-<div class="seg" id="seg"><button class="on" data-v="all">All</button><button data-v="sf">San Francisco</button><button data-v="pen">Peninsula</button><button data-v="sb">Mountain View to San Jose</button></div>
-<div id="map"></div>
+<div class="mapbox"><div class="seg" id="seg"><button class="on" data-v="all">All</button><button data-v="sf">San Francisco</button><button data-v="pen">Peninsula</button><button data-v="sb">Mountain View to San Jose</button></div>
+<div id="map"></div></div>
 <div class="list" id="list"></div>
 <footer>Rents are LoopNet asking rates as of Nov 27, 2026, and most exclude NNN costs (taxes, insurance, maintenance). Monthly figures are estimates. Photos come from each listing on LoopNet and belong to the listing brokers. Confirm power, permitted use (especially wet chemistry) and availability with each broker before touring.</footer>
 </div>
