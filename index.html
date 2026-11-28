@@ -36,7 +36,7 @@ h1{font-size:30px;letter-spacing:-.02em;margin:0 0 6px;font-weight:650}
 .price small{display:block;font-size:12px;font-weight:400;color:var(--muted)}
 .desc{margin:8px 0 0 40px;font-size:14px}
 .note{margin:4px 0 0 40px;font-size:13px;color:var(--muted)}
-.links{margin:10px 0 0 40px;font-size:13px}
+.links{margin:12px 0 0 40px;font-size:13px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
 .links a{color:inherit;text-underline-offset:3px}
 details{margin:12px 0 0 40px;border-top:1px solid var(--line);padding-top:10px}
 summary{cursor:pointer;font-size:13px;font-weight:550;list-style:none;display:inline-flex;align-items:center;gap:6px;user-select:none}
@@ -50,14 +50,36 @@ details[open] summary::before{transform:rotate(45deg)}
 .lb{position:fixed;inset:0;background:rgba(0,0,0,.88);display:none;align-items:center;justify-content:center;z-index:9999;cursor:zoom-out}
 .lb.on{display:flex}.lb img{max-width:94vw;max-height:90vh;border-radius:6px}
 footer{margin-top:40px;font-size:12px;color:var(--muted);border-top:1px solid var(--line);padding-top:16px}
-@media (max-width:640px){.seg{position:static;margin:0 0 10px}.top{grid-template-columns:28px 1fr}.price{grid-column:2;text-align:left}.desc,.note,.links,details{margin-left:0}.gal{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:640px){.bar{flex-wrap:wrap;bottom:10px;padding:12px}.bar .cnt{flex:1 0 60%}.bar input{flex:1 0 100%;order:3}.bar #send{flex:1;order:4}.bar #copy{order:5}.bar .clear{order:2}.links{margin-left:0}.seg{position:static;margin:0 0 10px}.top{grid-template-columns:28px 1fr}.price{grid-column:2;text-align:left}.desc,.note,.links,details{margin-left:0}.gal{grid-template-columns:repeat(2,1fr)}}
+
+.pick{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600;padding:7px 14px;border-radius:999px;border:1px solid var(--line);white-space:nowrap}
+.pick::before{content:"";width:14px;height:14px;border-radius:4px;border:1.5px solid var(--muted);box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;font-size:11px;line-height:1}
+.pick.on{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.pick.on::before{content:"\2713";border-color:var(--bg);background:var(--bg);color:var(--fg)}
+.card.sel{box-shadow:0 0 0 2px var(--fg)}
+.pin.sel{box-shadow:0 0 0 3px var(--fg)}
+.bar{position:fixed;left:50%;bottom:16px;transform:translate(-50%,160%);transition:transform .25s ease;z-index:2000;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 10px 10px 16px;display:flex;flex-wrap:nowrap;align-items:center;gap:10px;box-shadow:0 10px 30px rgba(0,0,0,.3);width:min(720px,calc(100vw - 24px))}
+.bar.on{transform:translate(-50%,0)}
+.bar .cnt{font-weight:600;font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.bar input{font:inherit;font-size:14px;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--fg);flex:1;min-width:0}
+.bar button{white-space:nowrap;font:inherit;font-size:14px;font-weight:600;padding:8px 14px;border-radius:8px;border:1px solid var(--line);cursor:pointer;background:var(--soft);color:var(--fg)}
+.bar button.primary{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.bar .clear{background:none;border:none;color:var(--muted);font-weight:500;padding:8px 6px}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:8px 14px;border-radius:8px;font-size:13px;opacity:0;transition:opacity .2s;z-index:2001;pointer-events:none}
+.toast.on{opacity:1}
+.hint{font-size:13px;color:var(--muted);margin:16px 0 0}
+.wrap{padding-bottom:120px}
+@media (max-width:640px){.bar{flex-wrap:wrap;bottom:10px;padding:12px;gap:8px}.bar .cnt{flex:1 1 auto}.bar .clear{order:2}.bar input{flex:1 0 100%;order:3}.bar #send{flex:1 1 auto;order:4}.bar #copy{order:5}}
 </style></head><body>
 <div class="wrap">
 <div class="mapbox"><div class="seg" id="seg"><button class="on" data-v="all">All</button><button data-v="sf">San Francisco</button><button data-v="pen">Peninsula</button><button data-v="sb">Mountain View to San Jose</button></div>
 <div id="map"></div></div>
+<p class="hint">Tap "I like this" on the spaces you want to see, then hit "Send to Sam" at the bottom to request tours.</p>
 <div class="list" id="list"></div>
 <footer>Rents are LoopNet asking rates as of Nov 27, 2026, and most exclude NNN costs (taxes, insurance, maintenance). Monthly figures are estimates. Photos come from each listing on LoopNet and belong to the listing brokers. Confirm power, permitted use (especially wet chemistry) and availability with each broker before touring.</footer>
 </div>
+<div class="bar" id="bar" role="region" aria-label="Selected spaces"><span class="cnt" id="cnt"></span><input id="who" placeholder="Your name (optional)" autocomplete="name"><button class="primary" id="send" type="button">Send to Sam</button><button id="copy" type="button">Copy list</button><button class="clear" id="clear" type="button">Clear</button></div>
+<div class="toast" id="toast"></div>
 <div class="lb" id="lb"><img alt=""></div>
 <script>
 const D=[{"n":1,"r":"sf","a":"660 Bryant St","h":"SF · SoMa","s":"6,000 sf","p":"~$12.0k/mo","d":"22' clear, sprinklered, 200A 240V, 3 doors. Industrial gross (fewer extras)","u":"https://www.loopnet.com/Listing/660-Bryant-St-San-Francisco-CA/35867160/","ll":[37.7788,-122.39954],"ph":["Vsg0L6_ZNy3veur1trZrqvMKraMGNsfXdJKKRQiWqc8","JbidbXVHhpAw2czS6BQyjt6bWZhezymMg4WfsnH92iU","yX-MjaTHZxiT3_bqaNJC1jIKlcpqRyhUKNZaM7Xri7Q","tM5LldfUOulbFLEwWMPJCuV1ubhadbWVZZMrzHZcf-M","BCkLwr-CMdlQRUj6_K_BOcSX6nYobw5dHnDgHj9n3es"],"region":"sf","x":"Closest to the current office (0.8 mi). Power may not be 3-phase; ask."},{"n":2,"r":"sf","a":"1490 Howard St","h":"SF · SoMa","s":"6,747 sf","p":"~$10.4k/mo","d":"Ground floor, 2 drive-ins, C-M zoning, A/C","u":"https://www.loopnet.com/Listing/1488-1490-Howard-St-San-Francisco-CA/41907704/","ll":[37.77341,-122.41561],"ph":["nAaYpDjYCCh87Z3XWgcLwZzoFmYQe9Tj82E_SSthcw8"],"region":"sf","x":"Cheapest SoMa option. Near mid-Market, so drive by first."},{"n":3,"r":"sf","a":"1450 Armstrong Ave","h":"SF · Bayview","s":"8,000 sf","p":"~$8.0k/mo","d":"400A 480V 3-phase, PDR-2, 31' clear. Most space for the money","u":"https://www.loopnet.com/Listing/1475-Yosemite-Ave-1450-Armstrong-Ave-San-Francisco-CA/32773959/","ll":[37.72471,-122.38939],"ph":["7iXnLf84wMNszpRX8BkHGx_T6178lDc52Z6tv_qig-Q","VqX5Tk-NK45BiPOTSP5mwqUXKU1reDmKaSqWUaC4ROw","rC25gj4-Wmhd6ris9ndwG8OGQ0cWau0Ky6uLC5Utv0Q","Ptl_9ZtAzs9-i-WBsAPFdsQKVFZ419jjitahWPFk75I","dwULCrpZ0HHiIAQ4XLh1AExLznSX0fA9qy_ME5nNNOc"],"region":"sf","x":"4-year term. Strongest power in SF."},{"n":4,"r":"sf","a":"Custer Ave (1539 / 1579)","h":"SF · Bayview","s":"6,700-6,970 sf","p":"~$10.7-11.2k/mo","d":"Sprinklered, 19-23' clear, drive-in","u":"https://www.loopnet.com/Listing/1500-1560-Custer-Ave-San-Francisco-CA/37163759/","ll":[37.74604,-122.39066],"ph":["Ab74NZjMt__X7elSUm_WQpxXTwYpp__wZf4l-A_popg","GYl-942RbDj3onrQAZ2iRQYNn5B2EW-oVF92njtuM1A","y_SZxzgxcq1MwxjzVWrN8WB21espMqCFSNPW8VgCZeQ","TlPEL8jgA-3530M8-uN1gdBRaiO824dK1_QmBiz-Rhk","LpvrC8DN24Nh6HrYWJFdYRTng-rWiF0qQadDfBU1l1M","XaabZSyLpKdBulahhrR0P15AH4Np75Ew4-4DFLdALLc","NIfqE5WUbzVgm0Paxj_6-NcFJ2en_jLliGDtQtrbWEQ","nSNmiopjpD-EBv8bkFFQPdAtbNIsL4mKjqXZmfyOdoE","-IltPelqRcWRd5hI1uGQIeDVX_qmu1H6OFPVUGA20bQ","B_c9FOA3uO69p6PSouqgGZEcfJAYV-8gBb0EL4qE3yk","nN0Wgfw7NUdVzBqFlRT0UxIAAi-uLMJhists2auD3TE","rieLW_VIFpqnlwY0HF8vrmFxpQGXchiYFkyTQomZvL0"],"region":"sf","x":"Several units available, fully sprinklered park."},{"n":5,"r":"pen","a":"383-385 Quarry Rd","h":"San Carlos","s":"4,798 sf","p":"~$11.5k/mo","d":"Light industrial zoning (fabrication listed as OK), 22' clear, 3 doors","u":"https://www.loopnet.com/Listing/381-389-Quarry-Rd-San-Carlos-CA/41463937/","ll":[37.51846,-122.26567],"ph":["l9qAM2y8Atgp2Fn2VphtzjGICuIqrr323Z8rM0AvSCo","RnSyKp6uJNvaIH9fQgl8oUFs0LkaapiLLlIeDEW6odA","Qdr6LAHIzWV9XeI9U7MJnnrLTfopHiUwXB83uJyk5Y4"],"region":"pen","x":"Listing explicitly allows manufacturing and fabrication."},{"n":6,"r":"pen","a":"1288-B Oddstad Dr","h":"Redwood City","s":"6,500 sf","p":"~$11.4k/mo","d":"Shell warehouse, 18' clear, docks + drive-ins","u":"https://www.loopnet.com/Listing/1260-1290-Oddstad-Dr-Redwood-City-CA/31864032/","ll":[37.49124,-122.21995],"ph":["OXEQ2S2E11SNfsbjOWHSqmEnkNe7dLRL3_2vEsmPxJA","mnSAsmV4t-yBlc3nGolcOyUvxR1VCDU47iA9qc-K8d8","_OaHmOeoEUETPLfWrUMCr9WFaHCnRhm9b26WRn95gnY","AD4XXrSNY-uYF9HHaGG5wRb7cWDyJUiA3dU3nCuCzhQ","-ZvVAufpjccM9v0tlZ7wDCsqEbgS_ncbGOC7cXaLcEM","uFr66xKuFn_NV4pzZ3wHXk9pAAOFgRdU6JmcKp3lPKI","eHQxPipGYce-W9dejx2xCy3wwaw770BBmnuFGyy8Ptk","creItDP2Hp3ve7cpALJLnrGJgFHIabuK3G8syrbolPk","-wqhoVvHSVYd1Iu3VMDF_8eb16o2MToukg0g46NolA4","7SbEe5IE1eZ0FuY7GtPi4YK3aRU3aplbUUTJR29XM9M","D5eInPjC9L8cgaIyzhwuR7CMrqyUSCcjRV5Lcmv10-s","5g72B2mt0BRLlJceUwYXVevsiEv6TYz7u9amxzFbyIM","BJKiudqaaqs_WmfkCJtd4glOy_pk3ddooouPp1vX76Y","Dmo-BXOxnww_O5LtURks_u8hi1x0vXZQUadmG97NYvA","Kbqe4BULHAGDL4UdAgAbgWaD_6aKKVspHOhzxfpOFV4","QTbc3tJ2hXL2UlDHcYkCifGS8EWPmCEzIuIHI2okmzk","qa81govKmLH_azTQdN3-SMa89KhDycLc-MQJ5lFtX2U","6Nockslh7UuDccQk04i25_LQWidEmrXx87-T66GZA48","tXaGqvaZogNevvuwlG5hn1KgnlvEmUIkYWrzcd22r-w"],"region":"pen","x":"Shell space, so plan for some build-out."},{"n":7,"r":"sb","a":"2455 Old Middlefield Way","h":"Mountain View","s":"~4,800 sf (2.5k-10k)","p":"~$12.0k/mo","d":"800A 120/208V. Closest to Palo Alto","u":"https://www.loopnet.com/Listing/2455-Old-Middlefield-Way-Mountain-View-CA/42336813/","ll":[37.4147,-122.09836],"ph":["m0CkMAyiJ_quM6DQU9hyjFDF5GcpX-q1RR1IqCgOzPA","hy6F5-Lt5RBisV1Zo8MjFLhuurfzInT6j2dBqv4tQPw"],"region":"sb","x":"Closest affordable option to Palo Alto. Sizes from 2.5k to 10k."},{"n":8,"r":"sb","a":"1291-1293 Forgewood Ave","h":"Sunnyvale","s":"5,000-6,000 sf","p":"~$9.8-11.7k/mo","d":"500A 3-phase, 90% HVAC, 18' clear, 4 doors","u":"https://www.loopnet.com/Listing/1289-1295-Forgewood-Ave-Sunnyvale-CA/33909945/","ll":[37.40994,-121.99214],"ph":["f0RkHz9-LWBDW_GcOLqVqvxzmqHhtQxNg2vyko9xVZg","aQYW99xwcYFbTL7ULZ7G7tzJVFhsTVSnck3o5_bvhCE","eoYVehrwVNQMwUYRPXEvQz038N6eOH-fF637lbPJR0I","Wut5h2GZ0tEl-ZA3hqumnACXSRI-jVPUAyYoxiflj8s","uMIo0uFM_b3gk8uULQ8tXb7xlDLvrBsV4-KGKkjxpGs","ZJDPPPakRgD9H5t_fySlVOVYn5j2GrWWfx4CBkZLan0"],"region":"sb","x":"Good starter space for equipment-heavy teams."},{"n":9,"r":"sb","a":"3323 De La Cruz Blvd","h":"Santa Clara","s":"5,800 sf","p":"~$10.7k/mo","d":"Heavy power (250 kVA), cheap Silicon Valley Power, HVAC in warehouse, gated yard","u":"https://www.loopnet.com/Listing/3303-3333-De-La-Cruz-Blvd-Santa-Clara-CA/11340305/","ll":[37.38406,-121.94195],"ph":["Y_-_83dKvmPLiwf6qSfKDMHDNmgVBUl7GKII7Of-J3s","upLL85IahXT28YOrSIjXYp9Zh0d2BdMA56kzBZf8n9s","cMtb4ZIpUUqxr32ezgJJAaJbUuCW48doDniwCabaC7o","YcIr3zKgBfn_WeYKdvnk0Zp96paCibUEaXt3TP8Lx5g"],"region":"sb","x":"Top South Bay pick."},{"n":10,"r":"sb","a":"3250 Victor St","h":"Santa Clara","s":"6,108 sf","p":"~$11.0k/mo","d":"Heavy industrial (MH) zoning, docks + 4 drive-ins","u":"https://www.loopnet.com/Listing/3250-Victor-St-Santa-Clara-CA/36718027/","ll":[37.38448,-121.93765],"ph":["chOkvSuKGs8y4eY-7rml5x4UIHB6JtxfNII9uljcPxs","RveguKcZxVhMAKCDx1sjHVzF93HO06-7juPs3rK-7TE"],"region":"sb","x":"Neighbors include a manufacturer."},{"n":11,"r":"sb","a":"941 Berryessa Rd","h":"San Jose","s":"6,345 sf","p":"~$9.2k/mo","d":"Heavy industrial (HI) zoning, sprinklered. Zoning most likely to allow wet chemistry","u":"https://www.loopnet.com/Listing/941-Berryessa-Rd-San-Jose-CA/41318618/","ll":[37.36418,-121.88625],"ph":["v7F2BbjvpCo3gIDTQSKFPDnNYEIskiIfj32DpvM49sY","_BvekzSrVPIUHZbkHwUfcgi2UECvTbidplqfdZn-T_w"],"region":"sb","x":"Cheapest overall."},{"n":12,"r":"sb","a":"1650 Las Plumas Ave (Bldg B)","h":"San Jose","s":"7,200 sf","p":"~$11.9k/mo","d":"Industrial park, 18-24' clear, docks","u":"https://www.loopnet.com/Listing/1670-Las-Plumas-Ave-San-Jose-CA/43135974/","ll":[37.36106,-121.86623],"ph":["HQU-A42IXExMLPFUFq-NjSVjqtpzqMuwqaiLSqhlXlk","iH-7GN_wsOwtBZlq-u7gX8TQ00AKZln7aE9tH0dfRuw","9IW1RTjXbThrR8AXEqbNJR3p888baOkfS10koPeJpbE","N31vgHTOy2aURE0_S76vUepRUBPtI-ECNnBQjvx0XcU","R6_XkeQIQau_U_FS-IC3gDJLB89AiH9YXb2vVpdWEh4"],"region":"sb","x":"Larger campus with more suites if you grow."},{"n":13,"r":"sb","a":"1752 Junction Ave","h":"San Jose","s":"6,000 sf","p":"~$9.9k/mo","d":"\"Plenty of power\", 16' clear. Available Dec 1","u":"https://www.loopnet.com/Listing/1752-Junction-Ave-San-Jose-CA/43138149/","ll":[37.37792,-121.90447],"ph":["2tdR1IWdFeObL4veYBNYbmTFb9xyKjBHePGIWAsD3rE","ewjCIpnxaolZd6szrgVzkDPs9yxhoM4SqLZPpOjBkrM","ISqb7ppsOx65dT2yruUGN7WqQFarzLhAdy7od_XNrFY","3F0y5XK9otfO7SOMmxKijcl9q1zk9dssJWTOxFQRP9s","uSZ4wEauC20Lehu7UDtzpAx1jaDcMUL0BMkaBZSxdNc"],"region":"sb","x":"Available Dec 1, 2026. 1-5 year terms."}];
@@ -76,7 +98,7 @@ D.forEach(o=>{
   const gal=o.ph.length?'<div class="gal">'+o.ph.map((id,i)=>'<a href="'+IMG(id,117)+'" data-full="'+IMG(id,117)+'"><img loading="lazy" referrerpolicy="no-referrer" src="'+IMG(id,117)+'" alt="'+o.a+' photo '+(i+1)+'"></a>').join('')+'</div>':'<div class="nophoto">No photos on the listing.</div>';
   c.innerHTML='<div class="top"><div class="pin '+o.r+'">'+o.n+'</div><div><div class="name">'+o.a+'</div><div class="meta">'+o.h+' · '+o.s+'</div></div><div class="price">'+o.p+'<small>asking</small></div></div>'+
    '<div class="desc">'+o.d+'</div>'+(o.x?'<div class="note">'+o.x+'</div>':'')+
-   '<div class="links"><a href="'+o.u+'" target="_blank" rel="noopener">View listing</a></div>'+
+   '<div class="links"><button class="pick" type="button">I like this</button><a href="'+o.u+'" target="_blank" rel="noopener">View listing</a></div>'+
    '<details open><summary>Photos ('+o.ph.length+')</summary>'+gal+'</details>';
   c.querySelector('.name').onclick=()=>{map.flyTo(o.ll,15,{duration:.6});mk[o.n].openPopup();document.getElementById('map').scrollIntoView({behavior:'smooth',block:'center'})};
   cards[o.n]=c;list.appendChild(c);
@@ -93,5 +115,31 @@ document.querySelectorAll('#seg button').forEach(b=>b.onclick=()=>{
 const lb=document.getElementById('lb');
 document.addEventListener('click',e=>{const a=e.target.closest('.gal a');if(a){e.preventDefault();lb.querySelector('img').src=a.dataset.full;lb.classList.add('on')}});
 lb.onclick=()=>lb.classList.remove('on');
+
+const TO=['samantha','solderable.dev'].join('@');
+let saved=[];try{saved=JSON.parse(localStorage.getItem('picked')||'[]')}catch(e){}
+const picked=new Set(saved.filter(n=>D.some(o=>o.n===n)));
+const bar=document.getElementById('bar'),cntEl=document.getElementById('cnt'),toast=document.getElementById('toast');
+function render(){
+  D.forEach(o=>{const on=picked.has(o.n);cards[o.n].classList.toggle('sel',on);const b=cards[o.n].querySelector('.pick');b.classList.toggle('on',on);b.textContent=on?'Selected':'I like this';b.setAttribute('aria-pressed',on);
+    const el=mk[o.n].getElement&&mk[o.n].getElement();if(el){const p=el.querySelector('.pin');if(p)p.classList.toggle('sel',on)}});
+  cntEl.textContent=picked.size+(picked.size===1?' space selected':' spaces selected');
+  bar.classList.toggle('on',picked.size>0);
+  try{localStorage.setItem('picked',JSON.stringify([...picked]))}catch(e){}
+}
+D.forEach(o=>{cards[o.n].querySelector('.pick').onclick=()=>{picked.has(o.n)?picked.delete(o.n):picked.add(o.n);render()}});
+function body(){
+  const who=document.getElementById('who').value.trim();
+  const sel=D.filter(o=>picked.has(o.n));
+  return 'Hi Sam,\n\n'+(who?who+' here. ':'')+'These are the spaces I like. Can you reach out and set up tours?\n\n'+
+    sel.map(o=>o.n+'. '+o.a+' ('+o.h+')\n   '+o.s+', '+o.p+'\n   '+o.u).join('\n\n')+'\n\nSent from '+location.href.split('?')[0];
+}
+function subj(){const who=document.getElementById('who').value.trim();return 'Warehouse tour requests ('+picked.size+')'+(who?' from '+who:'')}
+document.getElementById('send').onclick=()=>{location.href='mailto:'+TO+'?subject='+encodeURIComponent(subj())+'&body='+encodeURIComponent(body())};
+document.getElementById('copy').onclick=async()=>{const t='To: '+TO+'\nSubject: '+subj()+'\n\n'+body();try{await navigator.clipboard.writeText(t)}catch(e){const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove()}
+  toast.textContent='Copied. Paste it into a message to '+TO;toast.classList.add('on');setTimeout(()=>toast.classList.remove('on'),2500)};
+document.getElementById('clear').onclick=()=>{picked.clear();render()};
+render();
+
 document.addEventListener('keydown',e=>{if(e.key==='Escape')lb.classList.remove('on')});
 </script></body></html>
