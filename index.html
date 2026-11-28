@@ -77,7 +77,7 @@ D.forEach(o=>{
   c.innerHTML='<div class="top"><div class="pin '+o.r+'">'+o.n+'</div><div><div class="name">'+o.a+'</div><div class="meta">'+o.h+' · '+o.s+'</div></div><div class="price">'+o.p+'<small>asking</small></div></div>'+
    '<div class="desc">'+o.d+'</div>'+(o.x?'<div class="note">'+o.x+'</div>':'')+
    '<div class="links"><a href="'+o.u+'" target="_blank" rel="noopener">View listing</a></div>'+
-   '<details><summary>Photos ('+o.ph.length+')</summary>'+gal+'</details>';
+   '<details open><summary>Photos ('+o.ph.length+')</summary>'+gal+'</details>';
   c.querySelector('.name').onclick=()=>{map.flyTo(o.ll,15,{duration:.6});mk[o.n].openPopup();document.getElementById('map').scrollIntoView({behavior:'smooth',block:'center'})};
   cards[o.n]=c;list.appendChild(c);
 });
